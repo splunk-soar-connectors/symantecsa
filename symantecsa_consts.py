@@ -13,7 +13,9 @@
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
 PHANTOM_ERROR_CODE_UNAVAILABLE = "Error code unavailable"
-PHANTOM_ERROR_MESSAGE_UNAVAILABLE = "Unknown error occurred. Please check the asset configuration and|or action parameters."
+PHANTOM_ERROR_MESSAGE_UNAVAILABLE = (
+    "Unknown error occurred. Please check the asset configuration and|or action parameters."
+)
 
 # Config variables
 SYMANTECSA_CONFIG_USERNAME = "username"
@@ -48,12 +50,16 @@ SYMANTECSA_EMPTY_FILE = (
 )
 
 # Test Connectivity Errors
-SYMANTECSA_TEST_CONNECTIVITY_ERROR = "Error connecting to Symantec Security Analytics. Please check your credentials and try again"
+SYMANTECSA_TEST_CONNECTIVITY_ERROR = (
+    "Error connecting to Symantec Security Analytics. Please check your credentials and try again"
+)
 SYMANTECSA_TEST_CONNECTIVITY_FAILED = "Test Connectivity Failed"
 SYMANTECSA_TIME_FORMAT_ERROR = "Please provide time in '%Y-%m-%dT%H:%M:%S' format"
 SYMANTECSA_TIME_RANGE_ERROR = "The given time range is incorrect"
 SYMANTECSA_FILTER_ERROR = "The given filter query is incorrect"
-SYMANTECSA_TEST_CONNECTIVITY_START = "Querying Symantec Security Analytics using the base url {base_url}"
+SYMANTECSA_TEST_CONNECTIVITY_START = (
+    "Querying Symantec Security Analytics using the base url {base_url}"
+)
 SYMANTECSA_NO_DATA_FOUND_MESSAGE = "No packets found"
 SYMANTECSA_GET_PCAP_INVALID_INPUT = "Result Code: {}. Error: {} Please provide valid input(s)"
 SYMANTECSA_GET_PCAP_PATH_NOT_FOUND = "Unable to find download path"

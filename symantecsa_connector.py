@@ -55,7 +55,9 @@ class SymantecsaConnector(BaseConnector):
         self._verify = config[phantom.APP_JSON_VERIFY]
         self._auth = (self._username, self._apikey)
         try:
-            self._connector = solera.SoleraConnector(self._username, self._apikey, self._device_ip, SYMANTECSA_API_VERSION, self._verify)
+            self._connector = solera.SoleraConnector(
+                self._username, self._apikey, self._device_ip, SYMANTECSA_API_VERSION, self._verify
+            )
         except Exception as e:
             return self.set_status(phantom.APP_ERROR, e)
         return phantom.APP_SUCCESS
@@ -95,11 +97,19 @@ class SymantecsaConnector(BaseConnector):
         if test:
             url = endpoint
         try:
-            r = requests.get(url, auth=self._auth, verify=self._verify, data=data, timeout=SYMANTECSA_DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(
+                url,
+                auth=self._auth,
+                verify=self._verify,
+                data=data,
+                timeout=SYMANTECSA_DEFAULT_REQUEST_TIMEOUT,
+            )
             resp_json = r.json()
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error parsing response to JSON. Error : {error_message}"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error parsing response to JSON. Error : {error_message}"
+            ), None
         return phantom.APP_SUCCESS, resp_json
 
     def _test_connectivity(self):
@@ -165,7 +175,10 @@ class SymantecsaConnector(BaseConnector):
         path = f"{path}{custom_query}/"
 
         # adding run timestamp in filename
-        name = "{filename} {timestamp}".format(filename=name, timestamp=datetime.datetime.strftime(datetime.datetime.now(), "%Y-%m-%dT%H:%M:%S"))
+        name = "{filename} {timestamp}".format(
+            filename=name,
+            timestamp=datetime.datetime.strftime(datetime.datetime.now(), "%Y-%m-%dT%H:%M:%S"),
+        )
 
         kwargs = {"path": path, "name": name}
 
@@ -177,7 +190,9 @@ class SymantecsaConnector(BaseConnector):
 
         try:
             self.debug_print("Calling API")
-            resp = self._connector.callAPI("GET", SYMANTECSA_ENDPOINT_GET_PACKET_DETAILS, kwargs, temp_dir)
+            resp = self._connector.callAPI(
+                "GET", SYMANTECSA_ENDPOINT_GET_PACKET_DETAILS, kwargs, temp_dir
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(phantom.APP_ERROR, f"Error : {error_message}")
@@ -187,7 +202,9 @@ class SymantecsaConnector(BaseConnector):
             resultCode = resp.get("resultCode")
             errorList = resp.get("errors")
             errorMsg = " ".join(str(x) for x in errorList)
-            return action_result.set_status(phantom.APP_ERROR, SYMANTECSA_GET_PCAP_INVALID_INPUT.format(resultCode, errorMsg))
+            return action_result.set_status(
+                phantom.APP_ERROR, SYMANTECSA_GET_PCAP_INVALID_INPUT.format(resultCode, errorMsg)
+            )
 
         # No filepath in response
         file_path = resp.get("download_file")
@@ -202,7 +219,9 @@ class SymantecsaConnector(BaseConnector):
             Vault.add_attachment(temp_dir, container_id=self.get_container_id(), file_name=name)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, VAULT_UNABLE_TO_ADD_FILE.format(error_message))
+            return action_result.set_status(
+                phantom.APP_ERROR, VAULT_UNABLE_TO_ADD_FILE.format(error_message)
+            )
 
         action_result.add_data(resp)
         return action_result.set_status(phantom.APP_SUCCESS, SYMANTECSA_GET_PCAP_SUCCESS)
@@ -214,14 +233,20 @@ class SymantecsaConnector(BaseConnector):
                 temp_file_data = temp_file.read(len(SYMANTECSA_EMPTY_FILE))
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, status_message=f"Error : {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, status_message=f"Error : {error_message}"
+            )
 
         # For empty file
         file_size = os.path.getsize(file_path)
-        if (not file_size) or (file_size == len(SYMANTECSA_EMPTY_FILE) and temp_file_data == SYMANTECSA_EMPTY_FILE):
+        if (not file_size) or (
+            file_size == len(SYMANTECSA_EMPTY_FILE) and temp_file_data == SYMANTECSA_EMPTY_FILE
+        ):
             # Delete file
             os.unlink(file_path)
-            return action_result.set_status(phantom.APP_ERROR, status_message=SYMANTECSA_NO_DATA_FOUND_MESSAGE)
+            return action_result.set_status(
+                phantom.APP_ERROR, status_message=SYMANTECSA_NO_DATA_FOUND_MESSAGE
+            )
         return phantom.APP_SUCCESS
 
     def handle_action(self, params):

@@ -29,7 +29,9 @@ class SoleraConnectorDownloadTests(unittest.TestCase):
     def test_failed_download_does_not_write_response_to_disk(self):
         response = Mock(ok=False, status_code=403, reason="Forbidden")
         response.headers = {}
-        response.iter_content.side_effect = AssertionError("error response must not be streamed to disk")
+        response.iter_content.side_effect = AssertionError(
+            "error response must not be streamed to disk"
+        )
 
         with tempfile.TemporaryDirectory() as temp_dir:
             destination = Path(temp_dir) / "capture.pcap"
@@ -48,7 +50,10 @@ class SoleraConnectorDownloadTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp_dir:
             destination = Path(temp_dir) / "capture.pcap"
-            with patch("soleraconnector.MAX_PCAP_DOWNLOAD_SIZE", 5), patch("soleraconnector.requests.get", return_value=response, create=True):
+            with (
+                patch("soleraconnector.MAX_PCAP_DOWNLOAD_SIZE", 5),
+                patch("soleraconnector.requests.get", return_value=response, create=True),
+            ):
                 result = SoleraConnector("user", "api-key", "appliance", version="6")._request(
                     "GET", "https://appliance/pcap", download=str(destination)
                 )

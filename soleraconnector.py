@@ -92,17 +92,34 @@ class SoleraConnector:
             if method != "POST":
                 post["_method"] = method
             f = requests.post(
-                url, auth=(self.username, self.apiKey), data=post, files=files, verify=self.verify, stream=True, timeout=DEFAULT_REQUEST_TIMEOUT
+                url,
+                auth=(self.username, self.apiKey),
+                data=post,
+                files=files,
+                verify=self.verify,
+                stream=True,
+                timeout=DEFAULT_REQUEST_TIMEOUT,
             )
         elif method == "POST":
             post = {}
             files = {}
             post["_method"] = method
             f = requests.post(
-                url, auth=(self.username, self.apiKey), data=post, files=files, verify=self.verify, timeout=DEFAULT_REQUEST_TIMEOUT
+                url,
+                auth=(self.username, self.apiKey),
+                data=post,
+                files=files,
+                verify=self.verify,
+                timeout=DEFAULT_REQUEST_TIMEOUT,
             )
         else:
-            f = requests.get(url, auth=(self.username, self.apiKey), verify=self.verify, stream=True, timeout=DEFAULT_REQUEST_TIMEOUT)
+            f = requests.get(
+                url,
+                auth=(self.username, self.apiKey),
+                verify=self.verify,
+                stream=True,
+                timeout=DEFAULT_REQUEST_TIMEOUT,
+            )
 
         # If download download to correct area
         if download:
