@@ -18,7 +18,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-
 if "requests" not in sys.modules:
     sys.modules["requests"] = types.ModuleType("requests")
 

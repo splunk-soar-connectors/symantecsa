@@ -18,7 +18,6 @@ import os.path
 
 import requests
 
-
 DEFAULT_REQUEST_TIMEOUT = 60  # in seconds
 MAX_PCAP_DOWNLOAD_SIZE = 100 * 1024 * 1024
 
