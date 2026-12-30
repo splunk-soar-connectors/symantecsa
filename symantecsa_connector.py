@@ -26,7 +26,7 @@ from phantom.base_connector import BaseConnector
 from phantom.vault import Vault
 
 import soleraconnector as solera
-from symantecsa_consts import *
+import symantecsa_consts as consts
 
 
 class SymantecsaConnector(BaseConnector):
@@ -49,14 +49,18 @@ class SymantecsaConnector(BaseConnector):
         :return:
         """
         config = self.get_config()
-        self._username = config[SYMANTECSA_CONFIG_USERNAME]
-        self._apikey = config[SYMANTECSA_CONFIG_API_KEY]
-        self._device_ip = config[SYMANTECSA_CONFIG_DEVICE_IP]
+        self._username = config[consts.SYMANTECSA_CONFIG_USERNAME]
+        self._apikey = config[consts.SYMANTECSA_CONFIG_API_KEY]
+        self._device_ip = config[consts.SYMANTECSA_CONFIG_DEVICE_IP]
         self._verify = config[phantom.APP_JSON_VERIFY]
         self._auth = (self._username, self._apikey)
         try:
             self._connector = solera.SoleraConnector(
-                self._username, self._apikey, self._device_ip, SYMANTECSA_API_VERSION, self._verify
+                self._username,
+                self._apikey,
+                self._device_ip,
+                consts.SYMANTECSA_API_VERSION,
+                self._verify,
             )
         except Exception as e:
             return self.set_status(phantom.APP_ERROR, e)
@@ -67,8 +71,8 @@ class SymantecsaConnector(BaseConnector):
         :param e: Exception object
         :return: error message
         """
-        error_code = PHANTOM_ERROR_CODE_UNAVAILABLE
-        error_message = PHANTOM_ERROR_MESSAGE_UNAVAILABLE
+        error_code = consts.PHANTOM_ERROR_CODE_UNAVAILABLE
+        error_message = consts.PHANTOM_ERROR_MESSAGE_UNAVAILABLE
         try:
             if hasattr(e, "args"):
                 if len(e.args) > 1:
@@ -93,7 +97,7 @@ class SymantecsaConnector(BaseConnector):
         # V6 is needed for the updated download query
         if data is None:
             data = {}
-        url = f"https://{self._device_ip}{SYMANTECSA_ENDPOINT_BASE_URI}{endpoint}"
+        url = f"https://{self._device_ip}{consts.SYMANTECSA_ENDPOINT_BASE_URI}{endpoint}"
         if test:
             url = endpoint
         try:
@@ -102,7 +106,7 @@ class SymantecsaConnector(BaseConnector):
                 auth=self._auth,
                 verify=self._verify,
                 data=data,
-                timeout=SYMANTECSA_DEFAULT_REQUEST_TIMEOUT,
+                timeout=consts.SYMANTECSA_DEFAULT_REQUEST_TIMEOUT,
             )
             resp_json = r.json()
         except Exception as e:
@@ -114,8 +118,8 @@ class SymantecsaConnector(BaseConnector):
 
     def _test_connectivity(self):
         """Function that handles the test connectivity action, it is much simpler than other action handlers."""
-        self.save_progress(SYMANTECSA_TEST_CONNECTIVITY_START, base_url=self._device_ip)
-        endpoint = f"https://{self._device_ip}{SYMANTECSA_ENDPOINT_TEST_CONNECTIVITY}"
+        self.save_progress(consts.SYMANTECSA_TEST_CONNECTIVITY_START, base_url=self._device_ip)
+        endpoint = f"https://{self._device_ip}{consts.SYMANTECSA_ENDPOINT_TEST_CONNECTIVITY}"
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, endpoint)
 
         action_result = ActionResult()
@@ -130,12 +134,12 @@ class SymantecsaConnector(BaseConnector):
             self.set_status(phantom.APP_ERROR, action_result.get_message())
 
             # Append the message to display
-            self.append_to_message(SYMANTECSA_TEST_CONNECTIVITY_ERROR)
+            self.append_to_message(consts.SYMANTECSA_TEST_CONNECTIVITY_ERROR)
 
-            self.save_progress(SYMANTECSA_TEST_CONNECTIVITY_FAILED)
+            self.save_progress(consts.SYMANTECSA_TEST_CONNECTIVITY_FAILED)
             return phantom.APP_ERROR
 
-        self.save_progress(SYMANTECSA_TEST_CONNECTIVITY_SUCCESS)
+        self.save_progress(consts.SYMANTECSA_TEST_CONNECTIVITY_SUCCESS)
         return self.set_status_save_progress(phantom.APP_SUCCESS)
 
     def _get_packet_details(self, params):
@@ -148,28 +152,28 @@ class SymantecsaConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(params)))
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
-        start_time = params[SYMANTECSA_ACTION_PARAM_START_TIME]
-        end_time = params[SYMANTECSA_ACTION_PARAM_END_TIME]
-        name = os.path.basename(params[SYMANTECSA_ACTION_PARAM_FILENAME])
-        filter = params[SYMANTECSA_ACTION_PARAM_FILTER]
+        start_time = params[consts.SYMANTECSA_ACTION_PARAM_START_TIME]
+        end_time = params[consts.SYMANTECSA_ACTION_PARAM_END_TIME]
+        name = os.path.basename(params[consts.SYMANTECSA_ACTION_PARAM_FILENAME])
+        filter = params[consts.SYMANTECSA_ACTION_PARAM_FILTER]
 
         # validation for start time and end time
         try:
             start = datetime.datetime.strptime(start_time, "%Y-%m-%dT%H:%M:%S")
             end = datetime.datetime.strptime(end_time, "%Y-%m-%dT%H:%M:%S")
         except:
-            return action_result.set_status(phantom.APP_ERROR, SYMANTECSA_TIME_FORMAT_ERROR)
+            return action_result.set_status(phantom.APP_ERROR, consts.SYMANTECSA_TIME_FORMAT_ERROR)
 
         # validation for incorrect timespan
         now = datetime.datetime.now()
         if start >= end or start > now:
-            return action_result.set_status(phantom.APP_ERROR, SYMANTECSA_TIME_RANGE_ERROR)
+            return action_result.set_status(phantom.APP_ERROR, consts.SYMANTECSA_TIME_RANGE_ERROR)
 
         path = f"/timespan/{start_time}_{end_time}"
 
         # Add custom_query to path
         if filter[0] != "/":
-            return action_result.set_status(phantom.APP_ERROR, SYMANTECSA_FILTER_ERROR)
+            return action_result.set_status(phantom.APP_ERROR, consts.SYMANTECSA_FILTER_ERROR)
 
         custom_query = filter.replace("\\", "/")
         path = f"{path}{custom_query}/"
@@ -186,12 +190,12 @@ class SymantecsaConnector(BaseConnector):
         if hasattr(Vault, "get_vault_tmp_dir"):
             temp_dir = f"{Vault.get_vault_tmp_dir()}/{name}"
         else:
-            temp_dir = SYMANTECSA_PCAP_FILE_DOWNLOAD_LOCATION.format(NAME=name)
+            temp_dir = consts.SYMANTECSA_PCAP_FILE_DOWNLOAD_LOCATION.format(NAME=name)
 
         try:
             self.debug_print("Calling API")
             resp = self._connector.callAPI(
-                "GET", SYMANTECSA_ENDPOINT_GET_PACKET_DETAILS, kwargs, temp_dir
+                "GET", consts.SYMANTECSA_ENDPOINT_GET_PACKET_DETAILS, kwargs, temp_dir
             )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
@@ -203,13 +207,16 @@ class SymantecsaConnector(BaseConnector):
             errorList = resp.get("errors")
             errorMsg = " ".join(str(x) for x in errorList)
             return action_result.set_status(
-                phantom.APP_ERROR, SYMANTECSA_GET_PCAP_INVALID_INPUT.format(resultCode, errorMsg)
+                phantom.APP_ERROR,
+                consts.SYMANTECSA_GET_PCAP_INVALID_INPUT.format(resultCode, errorMsg),
             )
 
         # No filepath in response
         file_path = resp.get("download_file")
         if not file_path:
-            return action_result.set_status(phantom.APP_ERROR, SYMANTECSA_GET_PCAP_PATH_NOT_FOUND)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.SYMANTECSA_GET_PCAP_PATH_NOT_FOUND
+            )
 
         ret_val = self.is_empty_file(file_path, action_result)
 
@@ -220,17 +227,17 @@ class SymantecsaConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(
-                phantom.APP_ERROR, VAULT_UNABLE_TO_ADD_FILE.format(error_message)
+                phantom.APP_ERROR, consts.VAULT_UNABLE_TO_ADD_FILE.format(error_message)
             )
 
         action_result.add_data(resp)
-        return action_result.set_status(phantom.APP_SUCCESS, SYMANTECSA_GET_PCAP_SUCCESS)
+        return action_result.set_status(phantom.APP_SUCCESS, consts.SYMANTECSA_GET_PCAP_SUCCESS)
 
     def is_empty_file(self, file_path, action_result):
         # For file size zero
         try:
             with open(file_path, "rb") as temp_file:
-                temp_file_data = temp_file.read(len(SYMANTECSA_EMPTY_FILE))
+                temp_file_data = temp_file.read(len(consts.SYMANTECSA_EMPTY_FILE))
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(
@@ -240,12 +247,13 @@ class SymantecsaConnector(BaseConnector):
         # For empty file
         file_size = os.path.getsize(file_path)
         if (not file_size) or (
-            file_size == len(SYMANTECSA_EMPTY_FILE) and temp_file_data == SYMANTECSA_EMPTY_FILE
+            file_size == len(consts.SYMANTECSA_EMPTY_FILE)
+            and temp_file_data == consts.SYMANTECSA_EMPTY_FILE
         ):
             # Delete file
             os.unlink(file_path)
             return action_result.set_status(
-                phantom.APP_ERROR, status_message=SYMANTECSA_NO_DATA_FOUND_MESSAGE
+                phantom.APP_ERROR, status_message=consts.SYMANTECSA_NO_DATA_FOUND_MESSAGE
             )
         return phantom.APP_SUCCESS
 
