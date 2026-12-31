@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 3.1.0 <br>
 Product Vendor: Symantec <br>
 Product Name: Security Analytics <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 This app allows querying network traffic details on Symantec Security Analytics (formerly known as BlueCoat Solera)
 
