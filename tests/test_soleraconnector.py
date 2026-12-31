@@ -39,7 +39,7 @@ class SoleraConnectorDownloadTests(unittest.TestCase):
                     "GET", "https://appliance/pcap", download=str(destination)
                 )
 
-            self.assertEqual(result, {"resultCode": "HTTP_403", "errors": ["Forbidden"]})
+            assert (result) == ({"resultCode": "HTTP_403", "errors": ["Forbidden"]})
             assert not (destination.exists())
 
     def test_oversized_download_is_removed(self):
