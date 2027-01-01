@@ -1,4 +1,4 @@
-# File: symantecsa_connector.py
+# This source file is symantecsa_connector.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #

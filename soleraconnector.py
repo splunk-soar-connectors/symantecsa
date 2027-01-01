@@ -1,4 +1,4 @@
-# File: soleraconnector.py
+# This source file is soleraconnector.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #

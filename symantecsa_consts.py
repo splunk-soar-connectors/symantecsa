@@ -1,4 +1,4 @@
-# File: symantecsa_consts.py
+# This source file is symantecsa_consts.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #
