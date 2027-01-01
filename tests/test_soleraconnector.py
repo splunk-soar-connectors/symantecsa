@@ -40,7 +40,7 @@ class SoleraConnectorDownloadTests(unittest.TestCase):
                 )
 
             assert (result) == ({"resultCode": "HTTP_403", "errors": ["Forbidden"]})
-            assert not (destination.exists())
+            assert not destination.exists()
 
     def test_oversized_download_is_removed(self):
         response = Mock(ok=True, status_code=200, reason="OK")
@@ -57,8 +57,8 @@ class SoleraConnectorDownloadTests(unittest.TestCase):
                     "GET", "https://appliance/pcap", download=str(destination)
                 )
 
-            self.assertEqual(result["resultCode"], "DOWNLOAD_SIZE_LIMIT_EXCEEDED")
-            assert not (destination.exists())
+            assert result["resultCode"] == "DOWNLOAD_SIZE_LIMIT_EXCEEDED"
+            assert not destination.exists()
 
     def test_streaming_exception_removes_partial_download(self):
         response = Mock(ok=True, status_code=200, reason="OK")
@@ -73,7 +73,7 @@ class SoleraConnectorDownloadTests(unittest.TestCase):
                         "GET", "https://appliance/pcap", download=str(destination)
                     )
 
-            assert not (destination.exists())
+            assert not destination.exists()
 
 
 if __name__ == "__main__":
