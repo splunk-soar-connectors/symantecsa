@@ -80,7 +80,7 @@ class SymantecsaConnector(BaseConnector):
                     error_message = e.args[1]
                 elif len(e.args) == 1:
                     error_message = e.args[0]
-        except:
+        except BaseException:
             pass
 
         return f"Error Code: {error_code}. Error Message: {error_message}"
@@ -161,7 +161,7 @@ class SymantecsaConnector(BaseConnector):
         try:
             start = datetime.datetime.strptime(start_time, "%Y-%m-%dT%H:%M:%S")
             end = datetime.datetime.strptime(end_time, "%Y-%m-%dT%H:%M:%S")
-        except:
+        except BaseException:
             return action_result.set_status(phantom.APP_ERROR, consts.SYMANTECSA_TIME_FORMAT_ERROR)
 
         # validation for incorrect timespan
