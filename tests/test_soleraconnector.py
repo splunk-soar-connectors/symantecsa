@@ -67,11 +67,13 @@ class SoleraConnectorDownloadTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp_dir:
             destination = Path(temp_dir) / "capture.pcap"
-            with patch("soleraconnector.requests.get", return_value=response, create=True):
-                with self.assertRaisesRegex(RuntimeError, "connection dropped"):
-                    SoleraConnector("user", "api-key", "appliance", version="6")._request(
-                        "GET", "https://appliance/pcap", download=str(destination)
-                    )
+            with (
+                patch("soleraconnector.requests.get", return_value=response, create=True),
+                self.assertRaisesRegex(RuntimeError, "connection dropped"),
+            ):
+                SoleraConnector("user", "api-key", "appliance", version="6")._request(
+                    "GET", "https://appliance/pcap", download=str(destination)
+                )
 
             assert not destination.exists()
 
